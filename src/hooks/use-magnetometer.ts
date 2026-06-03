@@ -16,7 +16,7 @@ export function useMagnetometer() {
       setAvailable(isAvailable);
       if (!isAvailable) return;
 
-      Magnetometer.setUpdateInterval(100);
+      Magnetometer.setUpdateInterval(200);
 
       subscription = Magnetometer.addListener((data) => {
         setX(data.x);

@@ -16,7 +16,7 @@ export function useAccelerometer() {
 
       if (!isAvailable) return;
 
-      Accelerometer.setUpdateInterval(100);
+      Accelerometer.setUpdateInterval(200);
 
       subscription = Accelerometer.addListener((data) => {
         setX(data.x);

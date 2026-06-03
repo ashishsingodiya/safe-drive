@@ -16,7 +16,7 @@ export function useGyroscope() {
 
       if (!isAvailable) return;
 
-      Gyroscope.setUpdateInterval(300);
+      Gyroscope.setUpdateInterval(200);
 
       subscription = Gyroscope.addListener((data) => {
         setX(data.x);

@@ -20,7 +20,7 @@ export function useLightSensor() {
 
       if (!isAvailable) return;
 
-      LightSensor.setUpdateInterval(10);
+      LightSensor.setUpdateInterval(200);
 
       subscription = LightSensor.addListener((data) => {
         setLux(data.illuminance);
