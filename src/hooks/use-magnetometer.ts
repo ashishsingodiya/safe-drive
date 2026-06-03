@@ -9,7 +9,7 @@ export function useMagnetometer() {
   const [heading, setHeading] = useState(0);
 
   useEffect(() => {
-    let subscription;
+    let subscription: undefined | { remove: () => void };
     (async () => {
       const isAvailable = await Magnetometer.isAvailableAsync();
       console.log(isAvailable);
@@ -25,6 +25,8 @@ export function useMagnetometer() {
         setHeading(getHeading(data.x, data.y));
       });
     })();
+
+    return () => subscription?.remove();
   }, []);
 
   return { available, x, y, z, heading };

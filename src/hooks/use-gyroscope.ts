@@ -23,8 +23,6 @@ export function useGyroscope() {
         setY(data.y);
         setZ(data.z);
       });
-
-      console.log(subscription);
     })();
 
     return () => subscription?.remove();
