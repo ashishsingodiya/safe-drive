@@ -1,7 +1,7 @@
 import { Magnetometer } from "expo-sensors";
 import { useEffect, useState } from "react";
 
-export function useMagnetometer() {
+export function useMagnetometer(enabled: boolean) {
   const [available, setAvailable] = useState<boolean | null>(null);
   const [x, setX] = useState(0);
   const [y, setY] = useState(0);
@@ -10,9 +10,10 @@ export function useMagnetometer() {
 
   useEffect(() => {
     let subscription: undefined | { remove: () => void };
+    if (!enabled) return;
+
     (async () => {
       const isAvailable = await Magnetometer.isAvailableAsync();
-      console.log(isAvailable);
       setAvailable(isAvailable);
       if (!isAvailable) return;
 
@@ -27,7 +28,7 @@ export function useMagnetometer() {
     })();
 
     return () => subscription?.remove();
-  }, []);
+  }, [enabled]);
 
   return { available, x, y, z, heading };
 }

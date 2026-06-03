@@ -2,11 +2,13 @@ import { LightSensor } from "expo-sensors";
 import { useEffect, useState } from "react";
 import { Platform } from "react-native";
 
-export function useLightSensor() {
+export function useLightSensor(enabled: boolean) {
   const [available, setAvailable] = useState<boolean | null>(null);
   const [lux, setLux] = useState(0);
 
   useEffect(() => {
+    if (!enabled) return;
+
     if (Platform.OS !== "android") {
       setAvailable(false);
       return;
@@ -28,7 +30,7 @@ export function useLightSensor() {
     })();
 
     return () => subscription?.remove();
-  }, []);
+  }, [enabled]);
 
   return { available, lux };
 }

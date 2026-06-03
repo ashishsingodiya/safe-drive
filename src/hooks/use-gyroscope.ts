@@ -1,7 +1,7 @@
 import { Gyroscope } from "expo-sensors";
 import { useEffect, useState } from "react";
 
-export function useGyroscope() {
+export function useGyroscope(enabled: boolean) {
   const [available, setAvailable] = useState<boolean | null>(null);
   const [x, setX] = useState(0);
   const [y, setY] = useState(0);
@@ -9,6 +9,7 @@ export function useGyroscope() {
 
   useEffect(() => {
     let subscription: undefined | { remove: () => void };
+    if (!enabled) return;
 
     (async () => {
       const isAvailable = await Gyroscope.isAvailableAsync();
@@ -26,7 +27,7 @@ export function useGyroscope() {
     })();
 
     return () => subscription?.remove();
-  }, []);
+  }, [enabled]);
 
   return { available, x, y, z };
 }
