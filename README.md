@@ -20,6 +20,10 @@ Similar concepts are used in insurance telematics, fleet management, and driver 
 | **Drive**   | Live duration, score, event count, and last detected event |
 | **Summary** | Final score, safety rating, and per-event breakdown        |
 
+## Screenshots
+
+![Safe Drive app screenshots](docs/screenshots.jpg)
+
 ## Detected Events
 
 | Event                     | Sensor logic                                | Score penalty |
