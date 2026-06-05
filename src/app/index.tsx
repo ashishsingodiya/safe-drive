@@ -1,6 +1,15 @@
-import { type Href, useRouter } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { type Href, Stack, useRouter } from "expo-router";
+import { StyleSheet, Text, View } from "react-native";
+import { AppButton } from "../components/AppButton";
+import { Screen } from "../components/Screen";
+import { colors, spacing } from "../constants/theme";
 import { useDriveSession } from "../hooks/use-drive-session";
+
+const FEATURES = [
+  "Monitor sensors in real time",
+  "Detect harsh driving events",
+  "Get a safety score after each drive",
+];
 
 export default function Index() {
   const router = useRouter();
@@ -12,52 +21,96 @@ export default function Index() {
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Safe Drive</Text>
-      <Text style={styles.subtitle}>
-        Track your driving behavior using device sensors and get a safety score.
-      </Text>
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      <Screen style={styles.screen}>
+        <View style={styles.branding}>
+          <View style={styles.iconBadge}>
+            <Text style={styles.iconText}>🛡️</Text>
+          </View>
+          <Text style={styles.title}>Safe Drive</Text>
+          <Text style={styles.subtitle}>
+            Drive smarter with real-time sensor analysis and a personalized
+            safety score.
+          </Text>
+        </View>
 
-      <Pressable
-        style={[styles.button, isActive && styles.buttonDisabled]}
-        onPress={handleStart}
-        disabled={isActive}
-      >
-        <Text style={styles.buttonText}>Start Drive</Text>
-      </Pressable>
-    </View>
+        <View style={styles.features}>
+          {FEATURES.map((feature) => (
+            <View key={feature} style={styles.featureRow}>
+              <View style={styles.bullet} />
+              <Text style={styles.featureText}>{feature}</Text>
+            </View>
+          ))}
+        </View>
+
+        <AppButton
+          label="Start Drive"
+          onPress={handleStart}
+          disabled={isActive}
+          style={styles.button}
+        />
+      </Screen>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
+    justifyContent: "space-between",
+  },
+  branding: {
     flex: 1,
     justifyContent: "center",
-    padding: 24,
-    gap: 16,
+    alignItems: "center",
+    gap: spacing.md,
+  },
+  iconBadge: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.surfaceBorder,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: spacing.sm,
+  },
+  iconText: {
+    fontSize: 36,
   },
   title: {
-    fontSize: 32,
+    fontSize: 36,
     fontWeight: "700",
+    color: colors.text,
   },
   subtitle: {
     fontSize: 16,
-    color: "#555",
-    lineHeight: 22,
+    color: colors.textMuted,
+    lineHeight: 24,
+    textAlign: "center",
+    paddingHorizontal: spacing.md,
+  },
+  features: {
+    gap: spacing.sm,
+    marginBottom: spacing.xl,
+  },
+  featureRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
+  bullet: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.primary,
+  },
+  featureText: {
+    fontSize: 15,
+    color: colors.textMuted,
   },
   button: {
-    backgroundColor: "#111",
-    paddingVertical: 16,
-    borderRadius: 12,
-    alignItems: "center",
-    marginTop: 8,
-  },
-  buttonDisabled: {
-    opacity: 0.5,
-  },
-  buttonText: {
-    color: "#fff",
-    fontSize: 18,
-    fontWeight: "600",
+    marginBottom: spacing.md,
   },
 });

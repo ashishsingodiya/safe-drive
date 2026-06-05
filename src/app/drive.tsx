@@ -1,7 +1,11 @@
 import { type Href, Stack, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { AppButton } from "../components/AppButton";
+import { Card } from "../components/Card";
+import { Screen } from "../components/Screen";
 import { EVENT_LABELS } from "../constants/thresholds";
+import { colors, getScoreColor, spacing } from "../constants/theme";
 import { useDriveSession } from "../hooks/use-drive-session";
 import { formatDuration } from "../lib/format";
 
@@ -25,6 +29,7 @@ export default function DriveScreen() {
   if (!session) return null;
 
   const lastEvent = session.events.at(-1);
+  const scoreColor = getScoreColor(session.score);
 
   function handleEnd() {
     endDrive();
@@ -34,84 +39,117 @@ export default function DriveScreen() {
   return (
     <>
       <Stack.Screen options={{ title: "Driving", headerBackVisible: false }} />
-      <View style={styles.container}>
-        <Text style={styles.label}>Duration</Text>
-        <Text style={styles.duration}>{formatDuration(elapsed)}</Text>
+      <Screen style={styles.screen}>
+        <View style={styles.statusRow}>
+          <View style={styles.recordingDot} />
+          <Text style={styles.statusText}>Recording</Text>
+        </View>
+
+        <View style={styles.hero}>
+          <Text style={styles.label}>Duration</Text>
+          <Text style={styles.duration}>{formatDuration(elapsed)}</Text>
+        </View>
 
         <View style={styles.row}>
-          <View style={styles.card}>
+          <Card style={styles.statCard}>
             <Text style={styles.cardLabel}>Score</Text>
-            <Text style={styles.cardValue}>{session.score}</Text>
-          </View>
-          <View style={styles.card}>
+            <Text style={[styles.cardValue, { color: scoreColor }]}>
+              {session.score}
+            </Text>
+          </Card>
+          <Card style={styles.statCard}>
             <Text style={styles.cardLabel}>Events</Text>
             <Text style={styles.cardValue}>{session.events.length}</Text>
-          </View>
+          </Card>
         </View>
 
         {lastEvent && (
-          <Text style={styles.lastEvent}>
-            Last: {EVENT_LABELS[lastEvent.type]}
-          </Text>
+          <Card variant="warning">
+            <Text style={styles.alertLabel}>Last event detected</Text>
+            <Text style={styles.alertText}>
+              {EVENT_LABELS[lastEvent.type]}
+            </Text>
+          </Card>
         )}
 
-        <Pressable style={styles.endButton} onPress={handleEnd}>
-          <Text style={styles.endButtonText}>End Drive</Text>
-        </Pressable>
-      </View>
+        <AppButton
+          label="End Drive"
+          variant="danger"
+          onPress={handleEnd}
+          style={styles.endButton}
+        />
+      </Screen>
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 24,
-    gap: 12,
+  screen: {
+    gap: spacing.md,
+  },
+  statusRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
+  recordingDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: colors.danger,
+  },
+  statusText: {
+    color: colors.textMuted,
+    fontSize: 14,
+    fontWeight: "600",
+    letterSpacing: 0.5,
+    textTransform: "uppercase",
+  },
+  hero: {
+    marginTop: spacing.sm,
+    gap: spacing.sm,
   },
   label: {
     fontSize: 16,
-    color: "#666",
+    color: colors.textMuted,
   },
   duration: {
-    fontSize: 48,
+    fontSize: 52,
     fontWeight: "700",
+    color: colors.text,
+    fontVariant: ["tabular-nums"],
   },
   row: {
     flexDirection: "row",
-    gap: 12,
-    marginTop: 8,
+    gap: spacing.md,
   },
-  card: {
+  statCard: {
     flex: 1,
-    backgroundColor: "#f4f4f4",
-    borderRadius: 12,
-    padding: 16,
-    gap: 4,
+    gap: spacing.sm,
   },
   cardLabel: {
-    color: "#666",
+    color: colors.textMuted,
     fontSize: 14,
   },
   cardValue: {
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: "700",
+    color: colors.text,
   },
-  lastEvent: {
-    marginTop: 8,
-    fontSize: 15,
-    color: "#444",
+  alertLabel: {
+    color: colors.warningText,
+    fontSize: 12,
+    fontWeight: "600",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+    marginBottom: 4,
+  },
+  alertText: {
+    color: colors.warningText,
+    fontSize: 16,
+    fontWeight: "600",
   },
   endButton: {
     marginTop: "auto",
-    backgroundColor: "#c0392b",
-    paddingVertical: 16,
-    borderRadius: 12,
-    alignItems: "center",
-  },
-  endButtonText: {
-    color: "#fff",
-    fontSize: 18,
-    fontWeight: "600",
   },
 });
