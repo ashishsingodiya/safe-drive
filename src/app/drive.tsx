@@ -4,27 +4,32 @@ import { StyleSheet, Text, View } from "react-native";
 import { AppButton } from "../components/AppButton";
 import { Card } from "../components/Card";
 import { Screen } from "../components/Screen";
-import { EVENT_LABELS } from "../constants/thresholds";
 import { colors, getScoreColor, spacing } from "../constants/theme";
+import { EVENT_LABELS } from "../constants/thresholds";
 import { useDriveSession } from "../hooks/use-drive-session";
 import { formatDuration } from "../lib/format";
 
 export default function DriveScreen() {
   const router = useRouter();
-  const { session, endDrive } = useDriveSession();
+  const { session, completedSession, endDrive } = useDriveSession();
   const [elapsed, setElapsed] = useState(0);
 
   useEffect(() => {
-    if (!session) {
+    if (!session && !completedSession) {
       router.replace("/");
       return;
     }
 
-    const tick = () => setElapsed(Date.now() - session.startedAt);
+    if (!session) {
+      return;
+    }
+
+    const activeSession = session;
+    const tick = () => setElapsed(Date.now() - activeSession.startedAt);
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, [session, router]);
+  }, [session, completedSession, router]);
 
   if (!session) return null;
 
