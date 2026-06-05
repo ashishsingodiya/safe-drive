@@ -1,56 +1,140 @@
-# Welcome to your Expo app 👋
+# Safe Drive
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mobile app that uses device sensors to analyze driving behavior and generate a driving safety score. Built with [Expo](https://expo.dev) and React Native.
 
-## Get started
+Similar concepts are used in insurance telematics, fleet management, and driver safety systems.
 
-1. Install dependencies
+## Features
 
-   ```bash
-   npm install
-   ```
+- **Start / End Drive** — record a driving session with one tap
+- **Real-time sensor monitoring** — accelerometer, gyroscope, and device motion
+- **Event detection** — harsh braking, acceleration, sharp turns, and more
+- **Safety score** — starts at 100, deducts points per detected event
+- **Drive summary** — duration, event breakdown, final score, and safety rating
 
-2. Start the app
+## Screens
 
-   ```bash
-   npx expo start
-   ```
+| Screen      | Description                                                |
+| ----------- | ---------------------------------------------------------- |
+| **Home**    | Start a new drive session                                  |
+| **Drive**   | Live duration, score, event count, and last detected event |
+| **Summary** | Final score, safety rating, and per-event breakdown        |
 
-In the output, you'll find options to open the app in a
+## Detected Events
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+| Event                     | Sensor logic                                | Score penalty |
+| ------------------------- | ------------------------------------------- | ------------- |
+| Harsh Braking             | Sudden deceleration on accelerometer Y axis | −5            |
+| Harsh Acceleration        | Sudden acceleration on accelerometer Y axis | −5            |
+| Sharp Turn                | High gyroscope Z rotation rate              | −3            |
+| Aggressive Steering       | High gyroscope X rotation rate              | −3            |
+| Excessive Device Movement | Accelerometer magnitude spike               | −4            |
+| Phone Handling            | Screen orientation change + gyro movement   | −10           |
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Detection Thresholds
 
-## Get a fresh project
+All thresholds live in [`src/constants/thresholds.ts`](src/constants/thresholds.ts) and can be tuned on a real device.
 
-When you're ready, run:
+| Constant                     | Value | Unit  | Description                              |
+| ---------------------------- | ----- | ----- | ---------------------------------------- |
+| `SENSOR_INTERVAL_MS`         | 200   | ms    | Sensor polling interval                  |
+| `EVENT_COOLDOWN_MS`          | 3000  | ms    | Minimum gap between same event type      |
+| `HARSH_BRAKE_DELTA_Y`        | −0.4  | g     | Y-axis drop between samples              |
+| `HARSH_ACCEL_DELTA_Y`        | 0.4   | g     | Y-axis rise between samples              |
+| `SHARP_TURN_GYRO_Z`          | 1.8   | rad/s | Z-axis rotation rate                     |
+| `AGGRESSIVE_STEERING_GYRO_X` | 1.8   | rad/s | X-axis rotation rate                     |
+| `EXCESSIVE_MOVEMENT_ACCEL`   | 1.6   | g     | Total acceleration magnitude             |
+| `PHONE_HANDLING_GYRO`        | 1.5   | rad/s | Gyro magnitude during orientation change |
 
-```bash
-npm run reset-project
+**Units:** accelerometer readings are in **g** (1.0 ≈ Earth's gravity). Gyroscope readings are in **rad/s**.
+
+## Safety Ratings
+
+| Score  | Rating    |
+| ------ | --------- |
+| 90–100 | Excellent |
+| 75–89  | Good      |
+| 60–74  | Fair      |
+| 0–59   | Poor      |
+
+## Tech Stack
+
+- **Expo SDK 55** — managed React Native workflow
+- **Expo Router** — file-based navigation
+- **expo-sensors** — accelerometer, gyroscope, device motion
+- **TypeScript**
+
+## Project Structure
+
+```
+src/
+├── app/                  # Screens (Expo Router)
+│   ├── index.tsx         # Home
+│   ├── drive.tsx         # Active session
+│   └── summary.tsx       # End-of-drive dashboard
+├── components/           # Shared UI (Screen, Card, AppButton, ScoreDisplay)
+├── constants/
+│   ├── thresholds.ts     # Event detection & scoring constants
+│   └── theme.ts          # Dark theme palette
+├── context/
+│   └── drive-provider.tsx
+├── hooks/
+│   ├── use-accelerometer.ts
+│   ├── use-gyroscope.ts
+│   ├── use-device-motion.ts
+│   └── use-drive-session.ts
+├── lib/
+│   ├── event-detector.ts # Pure event detection logic
+│   ├── score-calculator.ts
+│   └── format.ts
+└── types/
+    └── drive.ts          # DriveSession, DriveEvent, etc.
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Architecture
 
-### Other setup steps
+```
+Sensors (hooks) → SensorSnapshot → event-detector → DriveEvent[]
+                                          ↓
+                              score-calculator → DriveSession
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Sensors only subscribe while a drive is active (`enabled` flag) to save battery. Event detection and scoring are pure functions with no React dependencies.
 
-## Learn more
+## Getting Started
 
-To learn more about developing your project with Expo, look at the following resources:
+### Prerequisites
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+- Node.js 18+
+- [Expo Go](https://expo.dev/go) on a physical device (recommended), or an iOS/Android emulator
 
-## Join the community
+### Install & Run
 
-Join our community of developers creating universal apps.
+```bash
+pnpm install
+pnpm start
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Then scan the QR code with Expo Go, or press `i` / `a` for iOS / Android simulator.
+
+### Testing
+
+Use a **real device** for meaningful results — simulators do not simulate driving forces well.
+
+1. Tap **Start Drive**
+2. Simulate events:
+   - Quick forward/back flick → harsh brake / acceleration
+   - Twist phone → sharp turn
+   - Wiggle left-right → aggressive steering
+   - Shake phone → excessive movement
+   - Rotate portrait ↔ landscape while moving → phone handling
+3. Tap **End Drive** and review the summary
+
+## Scripts
+
+| Command        | Description              |
+| -------------- | ------------------------ |
+| `pnpm start`   | Start Expo dev server    |
+| `pnpm ios`     | Open on iOS simulator    |
+| `pnpm android` | Open on Android emulator |
+| `pnpm lint`    | Run ESLint               |
